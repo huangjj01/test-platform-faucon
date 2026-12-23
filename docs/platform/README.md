@@ -24,6 +24,7 @@
 | 文档 | 用途 |
 |---|---|
 | [项目架构总览](../../test-platform.md) | 当前平台、FIX 和测试链路总览 |
+| [整体架构迭代参考](test-platform/test-platform.md) | 后续自动化、稳定性测试和分布式平台架构设计参考 |
 | [迁移交接说明](test-platform/fastapi-migration-handoff.md) | FastAPI 迁移唯一状态源 |
 | [服务总览](test-platform/service-overview.md) | 服务、端口和部署关系 |
 | [服务发现设计](test-platform/service-discovery-nacos-design.md) | Consul、Nacos 和路由配置 |
