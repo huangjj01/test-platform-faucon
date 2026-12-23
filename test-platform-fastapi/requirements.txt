@@ -1,0 +1,37 @@
+# Core
+setuptools<81
+
+# Scheduling
+APScheduler==3.10.1
+
+# HTTP / service discovery
+requests==2.27.1
+python-consul==1.1.0
+
+# Cache
+redis==3.0.0
+
+# Config / secrets
+hvac==1.2.1
+
+# Databases
+PyMySQL==1.1.1
+cryptography==44.0.1
+
+# Benchmark worker orchestration
+docker==7.1.0
+kubernetes==31.0.0
+
+# Metrics
+prometheus_client==0.21.1
+
+fastapi==0.115.14
+uvicorn==0.34.3
+httpx==0.28.1
+socksio==1.0.0
+pydantic==2.11.7
+pydantic-settings==2.10.1
+SQLAlchemy==2.0.41
+alembic==1.16.2
+confluent-kafka==2.10.0
+python-multipart==0.0.20

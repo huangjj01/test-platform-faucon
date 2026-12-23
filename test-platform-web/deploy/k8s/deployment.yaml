@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-platform-web
+  namespace: test-platform
+  labels:
+    app: test-platform-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: test-platform-web
+  template:
+    metadata:
+      labels:
+        app: test-platform-web
+    spec:
+      containers:
+        - name: test-platform-web
+          image: test-platform-web:fastapi-only
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 50m
+              memory: 64Mi
+            limits:
+              cpu: 200m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 10
+            periodSeconds: 10

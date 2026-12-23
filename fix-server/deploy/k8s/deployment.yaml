@@ -1,0 +1,30 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: dma-test
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fix-server
+  namespace: dma-test
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels: {app: fix-server}
+  template:
+    metadata:
+      labels: {app: fix-server}
+    spec:
+      containers:
+        - name: fix-server
+          image: fix-server:dev
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 5001
+          readinessProbe:
+            tcpSocket:
+              port: 5001
+            periodSeconds: 5

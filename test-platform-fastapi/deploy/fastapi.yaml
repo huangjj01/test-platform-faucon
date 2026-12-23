@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: test-platform-fastapi
+  namespace: test-platform
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: test-platform-fastapi}
+  template:
+    metadata:
+      labels: {app: test-platform-fastapi}
+    spec:
+      serviceAccountName: benchmark-runner
+      containers:
+        - name: api
+          image: test-platform-fastapi:fastapi-only
+          imagePullPolicy: Never
+          envFrom:
+            - configMapRef: {name: test-platform}
+            - secretRef: {name: test-platform}
+          env:
+            - name: DMA_ROUTE_SIGNING_KEY
+              valueFrom:
+                secretKeyRef: {name: dma-kafka-routing, key: signing-key}
+            - name: CONSUL_HTTP_ADDR
+              value: http://consul.tp-infra.svc.cluster.local:8500
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+            - name: POD_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}
+            - {name: RUN_ENV, value: k8s}
+            - {name: INFRA_MODE, value: standalone}
+            - {name: SERVICE_REGISTRY, value: consul}
+            - {name: CONFIG_CENTER, value: consul}
+            - {name: DJANGO_DEBUG, value: "false"}
+            - {name: DMA_STORAGE, value: "1"}
+            - {name: DMA_ENABLED, value: "1"}
+            - {name: DMA_CONSUL_ROUTE, value: "1"}
+            - {name: BENCH_EXECUTOR, value: kubernetes}
+            - {name: BENCH_K8S_NAMESPACE, value: test-platform}
+            - {name: BENCH_JOB_SERVICE_ACCOUNT, value: benchmark-runner}
+          ports:
+            - {containerPort: 8000}
+          readinessProbe:
+            httpGet: {path: /health, port: 8000}
+            periodSeconds: 5
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: "1", memory: 512Mi}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: test-platform-fastapi
+  namespace: test-platform
+spec:
+  type: NodePort
+  selector: {app: test-platform-fastapi}
+  ports:
+    - {port: 8000, targetPort: 8000, nodePort: 30083}

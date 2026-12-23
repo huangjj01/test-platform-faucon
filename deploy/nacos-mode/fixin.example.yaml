@@ -1,0 +1,54 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: fix-gw-fixin, namespace: dma-test}
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: fix-gw-fixin}
+  template:
+    metadata:
+      labels: {app: fix-gw-fixin}
+    spec:
+      securityContext: {fsGroup: 1000}
+      containers:
+        - name: gateway
+          image: fix-gw-service:registry-v1
+          imagePullPolicy: Never
+          envFrom:
+            - secretRef: {name: nacos-client}
+          env:
+            - name: DMA_ROUTE_SIGNING_KEY
+              valueFrom:
+                secretKeyRef: {name: dma-kafka-routing, key: signing-key}
+            - {name: SERVICE_REGISTRY, value: nacos}
+            - {name: CONFIG_CENTER, value: nacos}
+            - {name: NACOS_SERVER, value: "nacos.tp-infra.svc.cluster.local:8848"}
+            - {name: NACOS_GROUP, value: DMA_TEST}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+            - name: POD_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}
+            - {name: FIX_PROFILE, value: fixin}
+            - {name: FIX_HOST, value: "FIX_HOST_REQUIRED"}
+            - {name: FIX_PORT, value: "FIX_PORT_REQUIRED"}
+            - {name: FIX_CLIENT_ID, value: "FIX_CLIENT_ID_REQUIRED"}
+            - {name: FIX_SERVER_ID, value: "FIX_SERVER_ID_REQUIRED"}
+            - {name: FIX_VERSION, value: "FIX.4.4"}
+            - {name: FIX_DICTIONARY_DIR, value: /dictionary}
+            - {name: FIX_SEND_ORDERS, value: "1"}
+            - {name: FIX_STORE, value: /data}
+            - {name: REDIS_HOST, value: dma-redis}
+          readinessProbe:
+            exec: {command: ["test","-f","/tmp/fix-logged-on"]}
+            periodSeconds: 15
+          volumeMounts:
+            - {name: store, mountPath: /data}
+            - {name: dictionary, mountPath: /dictionary, readOnly: true}
+      volumes:
+        - name: store
+          persistentVolumeClaim: {claimName: fix-gw-fixin}
+        - name: dictionary
+          configMap: {name: fixin-dictionary, optional: false}

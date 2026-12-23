@@ -1,0 +1,90 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "dma-auto-worker",
+        "namespace": "test-platform"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "dma-auto-worker"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "dma-auto-worker"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "dma-auto-worker",
+                "image": "test-platform-fastapi:consul-kafka-v1",
+                "imagePullPolicy": "Never",
+                "env": [
+                  {
+                    "name": "RUN_ENV",
+                    "value": "k8s"
+                  },
+                  {
+                    "name": "INFRA_MODE",
+                    "value": "standalone"
+                  },
+                  {
+                    "name": "DMA_ENABLED",
+                    "value": "1"
+                  },
+                  {
+                    "name": "CONSUL_HTTP_ADDR",
+                    "value": "http://consul.tp-infra.svc.cluster.local:8500"
+                  },
+                  {
+                    "name": "DMA_CONSUL_ROUTE",
+                    "value": "1"
+                  },
+                  {
+                    "name": "DMA_ROUTE_SIGNING_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "dma-kafka-routing",
+                        "key": "signing-key"
+                      }
+                    }
+                  }
+                ],
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "test-platform"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "test-platform"
+                    }
+                  }
+                ],
+                "command": [
+                  "python",
+                  "-u",
+                  "-m",
+                  "app.dma.worker"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

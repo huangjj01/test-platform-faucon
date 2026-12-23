@@ -1,0 +1,231 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "v1",
+      "kind": "Service",
+      "metadata": {
+        "name": "dma-acceptor",
+        "namespace": "dma-test"
+      },
+      "spec": {
+        "selector": {
+          "app": "dma-acceptor"
+        },
+        "ports": [
+          {
+            "port": 5001
+          }
+        ]
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "dma-acceptor",
+        "namespace": "dma-test"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "2Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "dma-acceptor",
+        "namespace": "dma-test"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "dma-acceptor"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "dma-acceptor"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "dma-acceptor",
+                "image": "dma-acceptor:v1",
+                "imagePullPolicy": "Never",
+                "env": [
+                  {
+                    "name": "FIX_CLIENT_ID",
+                    "value": "DMA-GW"
+                  },
+                  {
+                    "name": "FIX_HOST",
+                    "value": "dma-acceptor"
+                  },
+                  {
+                    "name": "FIX_STORE",
+                    "value": "/data"
+                  },
+                  {
+                    "name": "REDIS_HOST",
+                    "value": "dma-redis"
+                  },
+                  {
+                    "name": "KAFKA_BOOTSTRAP",
+                    "value": "kafka:9092"
+                  },
+                  {
+                    "name": "FIX_SESSION_ID",
+                    "value": "DMA01"
+                  }
+                ],
+                "readinessProbe": {
+                  "tcpSocket": {
+                    "port": 5001
+                  },
+                  "periodSeconds": 4
+                },
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/data"
+                  }
+                ]
+              }
+            ],
+            "securityContext": {
+              "fsGroup": 1000
+            },
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "dma-acceptor"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "v1",
+      "kind": "PersistentVolumeClaim",
+      "metadata": {
+        "name": "fix-gw-service",
+        "namespace": "dma-test"
+      },
+      "spec": {
+        "accessModes": [
+          "ReadWriteOnce"
+        ],
+        "resources": {
+          "requests": {
+            "storage": "2Gi"
+          }
+        }
+      }
+    },
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "fix-gw-service",
+        "namespace": "dma-test"
+      },
+      "spec": {
+        "replicas": 0,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "fix-gw-service"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "fix-gw-service"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "fix-gw-service",
+                "image": "fix-gw-service:consul-kafka-v1",
+                "imagePullPolicy": "Never",
+                "env": [
+                  {
+                    "name": "FIX_CLIENT_ID",
+                    "value": "DMA-GW"
+                  },
+                  {
+                    "name": "FIX_HOST",
+                    "value": "dma-acceptor"
+                  },
+                  {
+                    "name": "FIX_STORE",
+                    "value": "/data"
+                  },
+                  {
+                    "name": "REDIS_HOST",
+                    "value": "dma-redis"
+                  },
+                  {
+                    "name": "CONSUL_HTTP_ADDR",
+                    "value": "http://consul.tp-infra.svc.cluster.local:8500"
+                  },
+                  {
+                    "name": "FIX_CONSUL_ROUTE",
+                    "value": "1"
+                  },
+                  {
+                    "name": "DMA_ROUTE_SIGNING_KEY",
+                    "valueFrom": {
+                      "secretKeyRef": {
+                        "name": "dma-kafka-routing",
+                        "key": "signing-key"
+                      }
+                    }
+                  }
+                ],
+                "volumeMounts": [
+                  {
+                    "name": "data",
+                    "mountPath": "/data"
+                  }
+                ]
+              }
+            ],
+            "securityContext": {
+              "fsGroup": 1000
+            },
+            "volumes": [
+              {
+                "name": "data",
+                "persistentVolumeClaim": {
+                  "claimName": "fix-gw-service"
+                }
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

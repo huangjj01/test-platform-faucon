@@ -1,0 +1,62 @@
+syntax = "proto3";
+
+package api.sys_admin.v1;
+
+option go_package = "afs/api/sys_admin/v1;sys_admin";
+
+service SysAdminService {
+    rpc UpdateGxaInternalSeqNum(UpdateGxaInternalSeqNumRequest) returns (UpdateGxaInternalSeqNumResponse);
+    rpc UpdateFixSeqNum(UpdateFixSeqNumRequest) returns (UpdateFixSeqNumResponse);
+    rpc UpdateDebuggingStopPoint(UpdateDebuggingStopPointRequest) returns (UpdateDebuggingStopPointResponse);
+    rpc GetDebuggingStopPoints(GetDebuggingStopPointsRequest) returns (GetDebuggingStopPointsResponse);
+}
+
+message UpdateGxaInternalSeqNumRequest {
+    uint64 seqNum = 1;
+}
+
+message UpdateGxaInternalSeqNumResponse {
+    bool success = 1;
+    string msg = 2;
+}
+
+message SessionID {
+    string beginString = 1;
+    string senderCompID = 2;
+    string targetCompID = 3;
+}
+
+message UpdateFixSeqNumRequest {
+    SessionID sessionID = 1;
+    uint64 inSeq = 2;
+    uint64 outSeq = 3;
+}
+
+message UpdateFixSeqNumResponse {
+    bool success = 1;
+    string msg = 2;
+}
+
+enum UpdateDebuggingStopPointRequestType {
+    UPDATE_DEBUGGING_STOP_POINT_REQUEST_TYPE_UNSPECIFIED = 0;
+    UPDATE_DEBUGGING_STOP_POINT_REQUEST_TYPE_PAUSE = 1;
+    UPDATE_DEBUGGING_STOP_POINT_REQUEST_TYPE_REMOVE = 2;
+    UPDATE_DEBUGGING_STOP_POINT_REQUEST_TYPE_CLEAR = 3;    
+}
+
+message UpdateDebuggingStopPointRequest {
+    UpdateDebuggingStopPointRequestType type = 1;
+    string name = 2;
+}
+
+message UpdateDebuggingStopPointResponse {
+    bool success = 1;
+    string msg = 2;
+}
+
+message GetDebuggingStopPointsRequest {
+}
+
+message GetDebuggingStopPointsResponse {
+    repeated string stopPoints = 1;
+}

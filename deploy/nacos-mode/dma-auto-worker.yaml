@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: dma-auto-worker
+  namespace: test-platform
+spec:
+  replicas: 1
+  strategy: {type: Recreate}
+  selector:
+    matchLabels: {app: dma-auto-worker}
+  template:
+    metadata:
+      labels: {app: dma-auto-worker}
+    spec:
+      containers:
+        - name: dma-auto-worker
+          image: test-platform-fastapi:fastapi-only
+          imagePullPolicy: Never
+          command: ["python", "-u", "-m", "app.dma.worker"]
+          envFrom:
+            - configMapRef: {name: test-platform}
+            - secretRef: {name: test-platform}
+            - secretRef: {name: nacos-client}
+          env:
+            - {name: RUN_ENV, value: k8s}
+            - {name: INFRA_MODE, value: standalone}
+            - {name: DMA_ENABLED, value: "1"}
+            - {name: SERVICE_REGISTRY, value: nacos}
+            - {name: CONFIG_CENTER, value: nacos}
+            - {name: NACOS_SERVER, value: "nacos.tp-infra.svc.cluster.local:8848"}
+            - {name: NACOS_GROUP, value: DMA_TEST}
+            - name: DMA_ROUTE_SIGNING_KEY
+              valueFrom:
+                secretKeyRef: {name: dma-kafka-routing, key: signing-key}
+            - name: POD_NAME
+              valueFrom:
+                fieldRef: {fieldPath: metadata.name}
+            - name: POD_IP
+              valueFrom:
+                fieldRef: {fieldPath: status.podIP}

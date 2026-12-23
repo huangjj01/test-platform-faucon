@@ -1,0 +1,22 @@
+[
+  {
+    "name": "place_ernew_replace_replaceErnew_cancel_canceled",
+    "data": [
+      {"sequence": 1, "action": "place", "symbol": "600000", "side": "1", "qty": "100", "price": "10.00"},
+      {"sequence": 2, "action": "assert", "expect": {
+        "35": "8", "11": "$request", "37": "$present", "17": "$present", "150": "0", "39": "0",
+        "55": "600000", "54": "1", "38": 100, "44": "10.00", "14": 0, "151": 100, "6": 0
+      }},
+      {"sequence": 3, "action": "replace", "qty": "200", "price": "10.25"},
+      {"sequence": 4, "action": "assert", "expect": {
+        "35": "8", "11": "$request", "41": "$previous", "37": "$order", "17": "$present", "150": "5", "39": "0",
+        "55": "600000", "54": "1", "38": 200, "44": "10.25", "14": 0, "151": 200, "6": 0
+      }},
+      {"sequence": 5, "action": "cancel"},
+      {"sequence": 6, "action": "assert", "expect": {
+        "35": "8", "11": "$request", "41": "$previous", "37": "$order", "17": "$present", "150": "4", "39": "4",
+        "55": "600000", "54": "1", "38": 200, "44": "10.25", "14": 0, "151": 0, "6": 0
+      }}
+    ]
+  }
+]

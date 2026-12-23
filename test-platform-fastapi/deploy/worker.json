@@ -1,0 +1,81 @@
+{
+  "apiVersion": "v1",
+  "kind": "List",
+  "items": [
+    {
+      "apiVersion": "apps/v1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "dma-auto-worker",
+        "namespace": "test-platform"
+      },
+      "spec": {
+        "replicas": 1,
+        "strategy": {
+          "type": "Recreate"
+        },
+        "selector": {
+          "matchLabels": {
+            "app": "dma-auto-worker"
+          }
+        },
+        "template": {
+          "metadata": {
+            "labels": {
+              "app": "dma-auto-worker"
+            }
+          },
+          "spec": {
+            "containers": [
+              {
+                "name": "dma-auto-worker",
+                "image": "test-platform-fastapi:dma",
+                "imagePullPolicy": "Never",
+                "env": [
+                  {
+                    "name": "RUN_ENV",
+                    "value": "k8s"
+                  },
+                  {
+                    "name": "INFRA_MODE",
+                    "value": "standalone"
+                  },
+                  {
+                    "name": "DMA_ENABLED",
+                    "value": "1"
+                  },
+                  {
+                    "name": "KAFKA_BOOTSTRAP",
+                    "value": "kafka.dma-test.svc:9092"
+                  },
+                  {
+                    "name": "FIX_SESSION_ID",
+                    "value": "DMA01"
+                  }
+                ],
+                "envFrom": [
+                  {
+                    "configMapRef": {
+                      "name": "test-platform"
+                    }
+                  },
+                  {
+                    "secretRef": {
+                      "name": "test-platform"
+                    }
+                  }
+                ],
+                "command": [
+                  "python",
+                  "-u",
+                  "-m",
+                  "app.dma.worker"
+                ]
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

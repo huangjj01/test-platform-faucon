@@ -1,0 +1,124 @@
+#!/usr/bin/env python3
+"""DMA 平台 CLI。所有业务动作通过 FastAPI 提交。"""
+import argparse
+import getpass
+import http.cookiejar
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+
+class Platform:
+    def __init__(self, url):
+        target = urllib.parse.urlsplit(url)
+        if target.scheme != "https" and not (
+            target.scheme == "http" and target.hostname in ("localhost", "127.0.0.1", "::1")
+        ):
+            raise ValueError("远程地址须使用 HTTPS")
+        self.url = url.rstrip("/")
+        self.http = urllib.request.build_opener(
+            urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar())
+        )
+
+    def call(self, path, body=None):
+        data = None if body is None else json.dumps(body).encode()
+        req = urllib.request.Request(self.url + path, data, {"Content-Type": "application/json"})
+        try:
+            with self.http.open(req, timeout=15) as res:
+                parsed = json.load(res)
+        except urllib.error.HTTPError as exc:
+            try:
+                error = json.load(exc)
+            except ValueError:
+                error = {}
+            raise ValueError(f"HTTP {exc.code} {error.get('detail') or error.get('message') or path}") from None
+        if parsed.get("code") != 200:
+            raise ValueError(parsed.get("message", "平台返回错误"))
+        return parsed.get("data")
+
+    def add(self, filename):
+        cases = json.loads(Path(filename).read_text(encoding="utf-8"))
+        if isinstance(cases, dict):
+            cases = [cases]
+        if not isinstance(cases, list) or not cases:
+            raise ValueError("需要非空 JSON 用例数组")
+        rows = self.call("/api/dma/cases")
+        ids = []
+        for case in cases:
+            steps = sorted(case["data"], key=lambda s: s["sequence"])
+            same = [r for r in rows if r["name"] == case["name"]]
+            row = next((r for r in same if r["data"] == steps), None)
+            if same and not row:
+                raise ValueError(f"已有同名用例且内容不同，未覆盖 {case['name']}")
+            if row is None:
+                row = self.call("/api/dma/cases", {"name": case["name"], "data": steps})
+                rows.append(row)
+                action = "created"
+            else:
+                action = "reused"
+            print(f"{action} case_id={row['id']} v{row['version']} {row['name']}", file=sys.stderr)
+            ids.append(row["id"])
+        return ids
+
+    def wait(self, key, timeout):
+        deadline = time.monotonic() + timeout
+        while True:
+            report = self.call(f"/api/dma/runs/{key}")
+            if report["state"] not in ("QUEUED", "RUNNING"):
+                return report
+            if time.monotonic() >= deadline:
+                raise TimeoutError(f"等待超时，任务未取消，可用 report {key} 查询")
+            time.sleep(1)
+
+
+def main():
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--url", default=os.getenv("TP_URL", "http://127.0.0.1:30083"))
+    cli.add_argument("--user", default=os.getenv("TP_USER", "admin"))
+    cli.add_argument("--timeout", type=int, default=90)
+    cmds = cli.add_subparsers(dest="cmd", required=True)
+    cmds.add_parser("cases", help="列出个人用例")
+    cmds.add_parser("runs", help="最近任务")
+    add = cmds.add_parser("add", help="导入 JSON，可直接执行")
+    add.add_argument("file")
+    add.add_argument("--run", action="store_true")
+    cmds.add_parser("run", help="按 ID 顺序执行").add_argument("ids", type=int, nargs="+")
+    cmds.add_parser("report", help="查询任务并等待结束").add_argument("id", type=int)
+    args = cli.parse_args()
+    client = Platform(args.url)
+    password = os.getenv("TP_PASSWORD") or getpass.getpass(f"{args.user} 密码: ")
+    client.call("/api/user/login", {"username": args.user, "password": password})
+    try:
+        if args.cmd in ("cases", "runs"):
+            result = client.call("/api/dma/" + args.cmd)
+        elif args.cmd == "report":
+            result = client.wait(args.id, args.timeout)
+        else:
+            ids = client.add(args.file) if args.cmd == "add" else args.ids
+            result = {"case_ids": ids}
+            if args.cmd == "run" or args.run:
+                key = client.call("/api/dma/runs", result)["run_id"]
+                print(f"run_id={key}", file=sys.stderr, flush=True)
+                result = client.wait(key, args.timeout)
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        if isinstance(result, dict) and "state" in result:
+            return {"PASSED": 0, "FAILED": 1}.get(result["state"], 2)
+        return 0
+    finally:
+        try:
+            client.call("/api/user/logout", {})
+        except (OSError, ValueError):
+            print("退出登录失败", file=sys.stderr)
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except (ValueError, OSError, TypeError, KeyError) as error:
+        print(error, file=sys.stderr)
+        sys.exit(2)

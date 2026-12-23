@@ -1,0 +1,320 @@
+syntax = "proto3";
+
+package api.order_admin.v1;
+
+option go_package = "afs/api/order_admin/v1;order_admin";
+
+enum OrderSource {
+    ORDER_SOURCE_UNKNOWN = 0;
+    ORDER_SOURCE_FIX = 1;
+    ORDER_SOURCE_BO = 2;
+}
+
+enum OrderHostedAt {
+    ORDER_HOSTED_AT_UNKNOWN = 0;
+    ORDER_HOSTED_AT_ALGO_ENGINE = 1;
+    ORDER_HOSTED_AT_EXCHANGE = 2;
+}
+
+message NewOrderRequest {
+    // compID is the ID of the company that is sending the order
+    string compID = 1;
+    string clOrdID = 2;
+    string account = 3;
+    string symbol = 4;
+    OrderType orderType = 5;
+    OrderSide orderSide = 6;
+    Decimal quantity = 7;
+    Decimal price = 8;
+    Decimal stopPrice = 9;
+    TimeInForce timeInForce = 10;
+    Decimal pegOffsetValue = 11;
+    PegOffsetType pegOffsetType = 12;
+    PegPriceType pegPriceType = 13;
+    // text is the text of the order, used for reject reason or other information
+    string text = 14;
+    uint64 transactTimestamp = 15;
+    // for algo order, the initial market price from where algo starts.
+    Decimal initMarketPrice = 16;
+}
+
+message NewOrderResponse {
+    bool success = 1;
+    string msg = 2;
+    string clOrdID = 3;
+    // orderID is the ID of the order that was created
+    string orderID = 4;
+}
+
+
+message ModifyOrderRequest {
+    string modificationID = 1;
+    string orderID = 2;
+    Decimal quantity = 3;
+    Decimal pegOffsetValue = 4; 
+}
+
+message ModifyOrderResponse {
+    bool success = 1;
+    string msg = 2;
+}
+
+message CancelOrderRequest {
+    string cancellationID = 1;
+    string orderID = 2;
+    bool forceUpdateStatusOnly = 3;
+}
+
+message CancelOrderResponse {
+    bool success = 1;
+    string msg = 2;
+}
+
+message SubscribeOrderChangeStreamRequest {
+    uint64 seqID = 1;
+    string version = 2;
+}
+
+message SessionID {
+    string BeginString = 1;
+    string SenderCompID = 2;
+    string SenderSubID = 3;
+    string TargetCompID = 4;
+    string TargetSubID = 5;
+}
+
+// Decimal is a fixed-point number with a precision of 18 digits and a scale of 4.
+// example: 123.4567: unscaled = 1234567, scale = 4
+message Decimal {
+    int64 unscaled = 1;
+    int32 scale = 2;
+}
+
+enum OrderStatus {
+    ORDER_STATUS_UNKNOWN = 0;
+    ORDER_STATUS_NEW = 1;
+    ORDER_STATUS_PARTIALLY_FILLED = 2;
+    ORDER_STATUS_FILLED = 3;
+    ORDER_STATUS_DONE_FOR_DAY = 4;
+    ORDER_STATUS_CANCELED = 5;
+    ORDER_STATUS_PENDING_CANCEL = 6;
+    ORDER_STATUS_STOPPED = 7;
+    ORDER_STATUS_REJECTED = 8;
+    ORDER_STATUS_SUSPENDED = 9;
+    ORDER_STATUS_PENDING_NEW = 10;
+    ORDER_STATUS_CALCULATED = 11;
+    ORDER_STATUS_EXPIRED = 12;
+    ORDER_STATUS_ACCEPTED_FOR_BIDDING = 13;
+    ORDER_STATUS_PENDING_REPLACE = 14;
+}
+
+enum OrderType {
+    ORDER_TYPE_UNKNOWN = 0;
+    ORDER_TYPE_MARKET = 1;
+    ORDER_TYPE_LIMIT = 2;
+    ORDER_TYPE_STOP = 3;
+    ORDER_TYPE_STOP_LIMIT = 4;
+}
+
+enum OrderSide {
+    ORDER_SIDE_UNKNOWN = 0;
+    ORDER_SIDE_BUY = 1;
+    ORDER_SIDE_SELL = 2;
+}
+
+enum TimeInForce {
+    TIME_IN_FORCE_UNKNOWN = 0;
+    TIME_IN_FORCE_DAY = 1;
+    TIME_IN_FORCE_GTC = 2;
+    TIME_IN_FORCE_IOC = 3;
+    TIME_IN_FORCE_FOK = 4;
+    TIME_IN_FORCE_GTD = 5;
+}
+
+enum PegOffsetType {
+    PEG_OFFSET_TYPE_UNKNOWN = 0;
+    PEG_OFFSET_TYPE_AMOUNT = 1;
+    PEG_OFFSET_TYPE_PERCENTAGE = 2;
+}
+
+enum PegPriceType {
+    PEG_PRICE_TYPE_UNKNOWN = 0;
+    PEG_PRICE_TYPE_TRAILING_STOP_PEG = 1;
+}
+
+message SubscribeOrderChangeStreamResponse {
+    uint64 seqID = 1;
+    uint64 createTime = 2;
+    uint64 updateTime = 3;
+    string orderID = 4;
+    SessionID sourceSessionID = 5;
+    string clOrdID = 6;
+    string account = 7;
+    string symbol = 8;
+    OrderStatus orderStatus = 9;
+    OrderType orderType = 10;
+    OrderSide orderSide = 11;
+    Decimal limitPrice = 12;
+    Decimal stopPrice = 13;
+    Decimal quantity = 14;
+    Decimal cumQty = 15;
+    Decimal avgPx = 16;
+    bool triggered = 17;
+    Decimal pegOffsetValue = 18;
+    PegPriceType pegPriceType = 19;
+    PegOffsetType pegOffsetType = 20;
+    string text = 21;
+    TimeInForce timeInForce = 22;
+    // routedOrderID is the ID of the order that was routed to the exchange
+    string routedOrderID = 23;
+    // orderSource is the source of the order
+    OrderSource orderSource = 24;
+    Decimal triggerPrice = 25;
+    Decimal spotPrice = 26;
+    // belongTradeDate is the trade date of the order
+    string belongTradeDate = 27;
+    // securityID is the ID of the security that the order is for
+    uint64 exchangeSecurityID = 28;
+    // destination is the destination of the order
+    string destination = 29;
+    // hostedAt is the host of the order
+    OrderHostedAt hostedAt = 30;
+    uint64 placeTime = 31;
+    uint64 rejectedTime = 32;
+    uint64 cancelledTime = 33;
+    uint64 filledTime = 34;
+    string exchangeOrderID = 35;
+    uint64 marketSegmentID = 36;
+    string eventType = 37;
+    uint64 mdTransactTime = 38;
+    Decimal leavesQty = 39;
+}
+
+enum SecurityType {
+    SECURITY_TYPE_UNKNOWN = 0;
+    SECURITY_TYPE_STOCK = 1;
+    SECURITY_TYPE_OPTION = 2;
+    SECURITY_TYPE_FUTURE = 3;
+}
+
+enum TradingRestriction {
+    TRADING_RESTRICTION_UNKNOWN = 0;
+    TRADING_RESTRICTION_ALLOW = 1;
+    TRADING_RESTRICTION_BLOCK = 2;
+}
+
+message Security {
+    uint64 securityID = 1;
+    string symbol = 2;
+    string exchange = 3;
+    SecurityType securityType = 4;
+    TradingRestriction tradingRestriction = 5;
+    uint64 marketSegmentID = 6;
+}
+
+message AllSecuritiesRequest {
+}
+
+message AllSecuritiesResponse {
+    repeated Security securities = 1;
+}
+
+message RiskRule {
+    // 每笔订单允许的最大股数
+    Decimal sharesPerOrder = 1;
+    // 每笔订单允许的最大金额
+    Decimal amountPerOrder = 2;
+    // 单日累计订单允许的最大金额
+    int64 ordersPerDay = 3;
+    // 单日累计允许的最大股数
+    Decimal sharesPerDay = 4;
+    // 单日累计允许的最大金额
+    Decimal amountPerDay = 5;
+    // 允许最大挂单数
+    int64 maxAliveOrders = 6;
+    // 每秒允许的最大订单数
+    Decimal rateLimitPerSec = 7;
+    string operatorUserID = 8;
+    // 最后修改时间
+    uint64 lastModifiedTime = 9;
+    string comment = 10;
+    string compID = 11;
+}
+
+message SetRiskRuleRequest {
+    string compID = 1;
+    RiskRule riskRule = 2;
+}
+
+message SetRiskRuleResponse {
+    bool success = 1;
+    string msg = 2;
+}
+
+message GetRiskRuleRequest {
+    string compID = 1;
+}
+
+message GetRiskRuleResponse {
+    bool success = 1;
+    string msg = 2;
+    RiskRule riskRule = 3;
+}
+
+message GetRiskStatisticsRequest {
+    string compID = 1;
+}
+
+message RiskStatistics {
+    string dayTotalOrders = 1;
+    string dayTotalShares = 2;
+    string dayTotalAmount = 3;
+    string aliveOrders = 4;
+    string compID = 5;
+}
+
+message GetRiskStatisticsResponse {
+    bool success = 1;
+    string msg = 2;
+    RiskStatistics riskStatistics = 3;
+}
+
+message AllClientCompIDsRequest {
+}
+
+message AllClientCompIDsResponse {
+    repeated string compIDs = 1;
+}
+
+message AllRiskRulesRequest {
+}
+
+message AllRiskRulesResponse {
+    repeated RiskRule riskRules = 1;
+}
+
+message AllRiskStatisticsRequest {
+}
+
+message AllRiskStatisticsResponse {
+    repeated RiskStatistics riskStatistics = 1;
+}
+
+
+
+service OrderAdminService {
+    // Get all client compIDs
+    rpc AllClientCompIDs(AllClientCompIDsRequest) returns (AllClientCompIDsResponse);
+
+    rpc NewOrder(NewOrderRequest) returns (NewOrderResponse);
+    rpc ModifyOrder(ModifyOrderRequest) returns (ModifyOrderResponse);
+    rpc CancelOrder(CancelOrderRequest) returns (CancelOrderResponse);
+    rpc SubscribeOrderChangeStream(SubscribeOrderChangeStreamRequest) returns (stream SubscribeOrderChangeStreamResponse);
+
+    rpc AllSecurities(AllSecuritiesRequest) returns (AllSecuritiesResponse);
+    rpc AllRiskRules(AllRiskRulesRequest) returns (AllRiskRulesResponse);
+    rpc SetRiskRule(SetRiskRuleRequest) returns (SetRiskRuleResponse);
+    rpc GetRiskRule(GetRiskRuleRequest) returns (GetRiskRuleResponse);
+    rpc AllRiskStatistics(AllRiskStatisticsRequest) returns (AllRiskStatisticsResponse);
+    rpc GetRiskStatistics(GetRiskStatisticsRequest) returns (GetRiskStatisticsResponse);
+}

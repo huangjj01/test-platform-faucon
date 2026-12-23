@@ -1,0 +1,54 @@
+syntax = "proto3";
+
+package grpc.push;
+option go_package="grpc.push";
+
+
+service MessageService {
+	rpc Subscribe(SubscribeRequest) returns (stream SubscribeResponse) {}
+	rpc ModifySubscribe(ModifySubscribeRequest) returns (ModifySubscribeResponse) {}
+}
+
+// userId和accountId通过grpc metadata传递
+// key为openapi-user-account，value为map[string][]string格式
+// map的key为userId，value为accountId数组
+// 程序作为openapi版启动时，给MessageServiceOpenApi加载处理openapi-user-account这个metadata的拦截器
+service MessageServiceOpenApi {
+	rpc Subscribe(SubscribeRequest) returns (stream SubscribeResponse) {}
+	rpc ModifySubscribe(ModifySubscribeRequest) returns (ModifySubscribeResponse) {}
+}
+
+message SubscribeRequest {
+	 uint32 subscribeType = 1 ;
+	 int64 beginStamp = 2 ;
+	 string contentType = 3;
+	 string payload = 4;
+}
+
+message SubscribeResponse {
+	 EventType eventType = 1 ;
+	 uint32 subscribeType = 2 ;
+	 string contentType = 3;
+	 string payload = 4 ;
+	 string requestId =5;
+	 int64  epoch =6 ;
+}
+
+message ModifySubscribeRequest {
+     uint32 subscribeType   =  1 ;
+     string targetReqId     =  2  ;
+}
+
+message ModifySubscribeResponse {
+    uint32 result           = 1 ;
+    uint32 subscribeType    = 2 ;
+    string desc             = 3 ;
+}
+
+
+enum EventType {
+	TokenExpired = 0 ;
+	ModifySubscribe = 1;
+	Ping =2 ;
+	SubscribeSuccess =3;
+}

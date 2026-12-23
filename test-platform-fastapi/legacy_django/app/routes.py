@@ -1,0 +1,83 @@
+from app.compat import wrap
+from app.views import auth_views
+from app.views import auto_api_views
+from app.views import auto_api_execute_request_views
+from app.views import auto_api_agent_views
+from app.views import auto_api_review_views
+from app.views import auto_api_draft_views
+from app.views import benchmark_views
+from app.views import consul_views
+from app.views import mock_views
+from app.views import ui_auto_views
+
+
+def register(app):
+    def add(path, method, view, group):
+        app.add_api_route(path, wrap(view, path), methods=[method], tags=[group])
+
+    add("/api/user/login", "POST", auth_views.login_view, "auth")
+    add("/api/user/logout", "POST", auth_views.logout_view, "auth")
+    add("/api/user/info", "GET", auth_views.get_user_info, "auth")
+    add("/api/addApiCase", "POST", auto_api_views.add_case, "auto_api")
+    add("/api/getApiCaseList", "GET", auto_api_views.ApiCaseListView.as_view(), "auto_api")
+    add("/api/delApiCase", "POST", auto_api_views.delete_case, "auto_api")
+    add("/api/exeTesting", "POST", auto_api_views.execute_cases, "auto_api")
+    add("/api/stopTesting", "POST", auto_api_views.stop_scheduled_job, "auto_api")
+    add("/api/singleInterfaceTest", "POST", auto_api_views.execute_single_case, "auto_api")
+    add("/api/autoApi/executeRequest", "POST", auto_api_execute_request_views.submit_execute_request, "auto_api")
+    add("/api/autoApi/executeRequests", "GET", auto_api_execute_request_views.list_execute_requests, "auto_api")
+    add("/api/autoApi/executeRequest/review", "POST", auto_api_execute_request_views.review_execute_request, "auto_api")
+    add("/api/autoApi/executeRequest/cancel", "POST", auto_api_execute_request_views.cancel_execute_request, "auto_api")
+    add("/api/autoApi/validateCase", "POST", auto_api_agent_views.validate_case, "auto_api")
+    add("/api/autoApi/reviewSkills", "GET", auto_api_review_views.list_skills, "auto_api")
+    add("/api/autoApi/reviewCases", "GET", auto_api_review_views.list_review_cases, "auto_api")
+    add("/api/autoApi/generateReviewCases", "POST", auto_api_review_views.generate_review_cases, "auto_api")
+    add("/api/autoApi/reviewCase", "POST", auto_api_review_views.update_review_case, "auto_api")
+    add("/api/autoApi/reviewCase/decision", "POST", auto_api_review_views.decide_review_case, "auto_api")
+    add("/api/autoApi/generateCaseDraft", "POST", auto_api_draft_views.generate_case_draft, "auto_api")
+    add("/api/autoApi/run/{run_id:int}", "GET", auto_api_agent_views.get_run, "auto_api")
+    add("/api/admin/token/create", "POST", auto_api_agent_views.create_token, "auto_api")
+    add("/api/admin/tokens", "GET", auto_api_agent_views.list_tokens, "auto_api")
+    add("/api/admin/token/revoke", "POST", auto_api_agent_views.revoke_token, "auto_api")
+    add("/benchmark/addBenchmarkTesing", "POST", benchmark_views.add_benchmark_test, "benchmark")
+    add("/benchmark/getBenchmarkTestings", "GET", benchmark_views.BenchmarkCaseListView.as_view(), "benchmark")
+    add("/benchmark/execTesting", "GET", benchmark_views.execute_benchmark, "benchmark")
+    add("/benchmark/delTesting", "GET", benchmark_views.delete_benchmark, "benchmark")
+    add("/benchmark/terminateTesting", "GET", benchmark_views.terminate_testing, "benchmark")
+    add("/benchmark/getBenchmarkHostList", "GET", benchmark_views.get_benchmark_host_list, "benchmark")
+    add("/benchmark/getHostListGo", "GET", benchmark_views.get_benchmark_host_go, "benchmark")
+    add("/benchmark/locustHost", "GET", benchmark_views.get_benchmark_host_locust, "benchmark")
+    add("/benchmark/getBenchType", "GET", benchmark_views.get_bench_type, "benchmark")
+    add("/benchmark/uploadFile", "POST", benchmark_views.upload_file, "benchmark")
+    add("/benchmark/expansion", "GET", benchmark_views.expansion, "benchmark")
+    add("/benchmark/getResult", "GET", benchmark_views.get_benchmark_result, "benchmark")
+    add("/benchmark/addBiz", "GET", benchmark_views.add_biz, "benchmark")
+    add("/benchmark/getBizList", "GET", benchmark_views.get_biz_list, "benchmark")
+    add("/benchmark/getBenchmarkBusinessCfg", "GET", benchmark_views.BenchmarkConfigListView.as_view(), "benchmark")
+    add("/benchmark/delBenchmarkBusinessCfg", "GET", benchmark_views.del_benchmark_business_cfg, "benchmark")
+    add("/benchmark/sendStop", "GET", benchmark_views.send_stop, "benchmark")
+    add("/api/consul/status", "GET", consul_views.consul_status, "consul")
+    add("/api/consul/register", "POST", consul_views.consul_register, "consul")
+    add("/api/consul/deregister", "POST", consul_views.consul_deregister, "consul")
+    add("/api/mock/mockApiInfo/add", "POST", mock_views.add_mock_api, "mock_api_admin")
+    add("/api/mock/mockApiInfo/del", "POST", mock_views.del_mock_api, "mock_api_admin")
+    add("/api/mock/getMockApiInfo", "GET", mock_views.MockApiListView.as_view(), "mock_api_admin")
+    add("/api/ui/projects", "GET", ui_auto_views.projects, "ui_auto")
+    add("/api/ui/projects", "POST", ui_auto_views.projects, "ui_auto")
+    add("/api/ui/projects/{project_id:int}", "GET", ui_auto_views.project_detail, "ui_auto")
+    add("/api/ui/projects/{project_id:int}", "PATCH", ui_auto_views.project_detail, "ui_auto")
+    add("/api/ui/projects/{project_id:int}", "DELETE", ui_auto_views.project_detail, "ui_auto")
+    add("/api/ui/projects/{project_id:int}/secrets/{name}", "PUT", ui_auto_views.project_secret, "ui_auto")
+    add("/api/ui/projects/{project_id:int}/secrets/{name}", "DELETE", ui_auto_views.project_secret, "ui_auto")
+    add("/api/ui/projects/{project_id:int}/storageState", "PUT", ui_auto_views.project_storage, "ui_auto")
+    add("/api/ui/projects/{project_id:int}/storageState", "DELETE", ui_auto_views.project_storage, "ui_auto")
+    add("/api/ui/cases", "GET", ui_auto_views.cases, "ui_auto")
+    add("/api/ui/cases", "POST", ui_auto_views.cases, "ui_auto")
+    add("/api/ui/cases/{case_id:int}", "GET", ui_auto_views.case_detail, "ui_auto")
+    add("/api/ui/cases/{case_id:int}", "PUT", ui_auto_views.case_detail, "ui_auto")
+    add("/api/ui/cases/{case_id:int}", "DELETE", ui_auto_views.case_detail, "ui_auto")
+    add("/api/ui/cases/{case_id:int}/run", "POST", ui_auto_views.run_case, "ui_auto")
+    add("/api/ui/validateCase", "POST", ui_auto_views.validate_case, "ui_auto")
+    add("/api/ui/runs/{run_id:int}", "GET", ui_auto_views.run_detail, "ui_auto")
+    add("/api/ui/runs/{run_id:int}/stop", "POST", ui_auto_views.run_stop, "ui_auto")
+    add("/api/ui/runs/{run_id:int}/files/{path:path}", "GET", ui_auto_views.run_file, "ui_auto")

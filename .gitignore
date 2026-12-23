@@ -1,0 +1,27 @@
+# Local runtimes and generated files
+.venv/
+**/__pycache__/
+*.py[cod]
+*.sqlite3*
+node_modules/
+dist/
+.DS_Store
+.idea/
+.vscode/
+
+# Company documents are kept locally and are never committed.
+/docs/*
+!/docs/platform/
+!/docs/platform/**
+
+# Company-specific deployment and test data outside docs.
+/fix-gw-service/fixin.yaml
+/fix-gw-service/FIXIN.md
+/deploy/nacos-mode/fixin.yaml
+/test-platform-fastapi/tests/case-fixin-cancel.json
+
+# Local build and tool output
+*.log
+.pytest_cache/
+.coverage
+coverage/

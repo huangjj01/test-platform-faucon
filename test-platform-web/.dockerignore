@@ -1,0 +1,16 @@
+node_modules
+.git
+.idea
+.vscode
+*.md
+prototypes
+tests
+coverage
+.DS_Store
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.dockerignore
+deploy
+.env.local
+.env.*.local

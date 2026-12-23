@@ -1,0 +1,29 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: publish-nacos-routes
+  namespace: test-platform
+spec:
+  backoffLimit: 1
+  ttlSecondsAfterFinished: 300
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: publish
+          image: test-platform-fastapi:fastapi-only
+          imagePullPolicy: Never
+          command: ["python", "/opt/publish_nacos_routes.py"]
+          workingDir: /srv
+          env:
+            - {name: PYTHONPATH, value: /srv}
+            - {name: CONSUL_HTTP_ADDR, value: "http://consul.tp-infra.svc.cluster.local:8500"}
+            - {name: NACOS_SERVER, value: "nacos.tp-infra.svc.cluster.local:8848"}
+            - {name: NACOS_GROUP, value: DMA_TEST}
+          envFrom:
+            - secretRef: {name: nacos-client}
+          volumeMounts:
+            - {name: script, mountPath: /opt}
+      volumes:
+        - name: script
+          configMap: {name: publish-nacos-routes}
