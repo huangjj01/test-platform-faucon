@@ -44,7 +44,7 @@ Kafka Job 镜像从 `bench/vendor/benchmark-service` 构建。批处理入口只
 ## 本地回归
 
 ```bash
-cd /Users/hyw/faucon/test-platform-faucon/test-platform-fastapi
+cd /path/to/test-platform-faucon/test-platform-fastapi
 /tmp/tp-fastapi-env/bin/python -m unittest tests.test_kubernetes_jobs
 /tmp/tp-fastapi-env/bin/python -m unittest tests.test_fastapi_only_native tests.test_consul_registration tests.test_registry_modes
 ```
