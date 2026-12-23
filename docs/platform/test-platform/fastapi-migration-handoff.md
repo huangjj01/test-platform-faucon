@@ -33,7 +33,7 @@
 
 | 用途 | 路径 |
 |---|---|
-| 项目根目录 | `/Users/hyw/funcon/test-platform-funcon` |
+| 项目根目录 | `/Users/hyw/faucon/test-platform-faucon` |
 | FastAPI 服务 | `test-platform-fastapi/` |
 | 前端 | `test-platform-web/` |
 | FIX 网关 | `fix-gw-service/` |
@@ -171,7 +171,7 @@ Nacos 地址是 `nacos.tp-infra.svc.cluster.local:8848`，Group 为 `DMA_TEST`�
 ## 8. 回归命令
 
 ```bash
-cd /Users/hyw/funcon/test-platform-funcon/test-platform-fastapi
+cd /Users/hyw/faucon/test-platform-faucon/test-platform-fastapi
 /tmp/tp-fastapi-env/bin/python -c "import app.main"
 /tmp/tp-fastapi-env/bin/python -m unittest tests.test_fastapi_only_native tests.test_consul_registration tests.test_registry_modes
 /tmp/tp-fastapi-env/bin/python -m unittest tests.test_kubernetes_jobs
